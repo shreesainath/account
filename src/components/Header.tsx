@@ -16,6 +16,9 @@ const Header = () => {
             <a href="#features" className="text-muted-foreground hover:text-foreground transition-colors">
               How It Works
             </a>
+            <a href="#pricing" className="text-muted-foreground hover:text-foreground transition-colors">
+              Plans & Pricing
+            </a>
             <a href="#dashboard" className="text-muted-foreground hover:text-foreground transition-colors">
               Your Money
             </a>
