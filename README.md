@@ -1,73 +1,119 @@
-# Welcome to your Lovable project
+Smart Finance OCR — Individual + Business Dashboards
+An AI-driven finance app featuring two dashboards—Individual and Business—that ingest receipts and documents via OCR, extract amounts/dates/descriptions, and visualize spending, revenue, expenses, and net profit. It integrates Supabase for authentication and storage, supports drag-and-drop uploads, and includes manual transaction entry and export flows.
 
-## Project info
+Features
+Dual dashboards: Individual (Money Coming In/Out, leftover, category spending) and Business (Revenue/Expenses, net profit, expense breakdown).
 
-**URL**: https://lovable.dev/projects/6f87c8a5-9d41-49a6-9170-3a5123c3570a
+OCR ingestion:
 
-## How can I edit this code?
+Individual: on-device OCR using Tesseract.js with canvas-based image preprocessing.
 
-There are several ways of editing your application.
+Business: server OCR via a local API endpoint at http://localhost:5000/api/ocr for images/PDFs.
 
-**Use Lovable**
+Supabase integration: Auth for session-gated access and Storage for uploaded receipts/documents.
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/6f87c8a5-9d41-49a6-9170-3a5123c3570a) and start prompting.
+Upload UX: drag-and-drop or file picker with progress, alerts, and structured extraction into transactions.
 
-Changes made via Lovable will be committed automatically to this repo.
+Manual entry: add transactions with amount, description, category, and date in both dashboards.
 
-**Use your preferred IDE**
+UI/UX: shadcn/ui-style components, lucide-react icons, animated cards/tabs, and export actions.
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+Tech stack
+React with hooks and react-router navigation.
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+UI: Button, Card, Input, Label, Tabs, Badge, Progress, Alert components and lucide-react icons.
 
-Follow these steps:
+OCR: Tesseract.js worker (Individual) and local OCR API (Business).
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+Backend: Supabase Auth and Storage; user profile from user_profiles.
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+Screens and flows
+Individual Dashboard
 
-# Step 3: Install the necessary dependencies.
-npm i
+Summary: Money Coming In, Money Going Out, Money Left Over; labels adapt to user experience level.
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
-```
+Overview: category spending and recent activity.
 
-**Edit a file directly in GitHub**
+Receipts: detailed list with badges and signed amounts.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+Upload: OCR with preprocessing, stepwise progress, confidence hints.
 
-**Use GitHub Codespaces**
+Reports: export controls for monthly/tax reports (stubs).
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+Business Dashboard
 
-## What technologies are used for this project?
+Summary: Revenue, Expenses, Net Profit with trend badges.
 
-This project is built with:
+Overview: expense breakdown and business health.
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+Transactions: latest business entries.
 
-## How can I deploy this project?
+Upload: OCR via local API, supports PNG/JPG/PDF, stored in Supabase.
 
-Simply open [Lovable](https://lovable.dev/projects/6f87c8a5-9d41-49a6-9170-3a5123c3570a) and click on Share -> Publish.
+Team: invite placeholder.
 
-## Can I connect a custom domain to my Lovable project?
+Project structure (high level)
+IndividualDashboard: Tesseract.js OCR, preprocessing, parsing, UI tabs and analytics cards.
 
-Yes, you can!
+BusinessDashboard: OCR via local API, Supabase Storage paths under business/{userId}/, analytics UI.
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+lib/supabase: Supabase client for auth/session, profile fetch, and storage uploads.
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+UI components: shadcn/ui-style primitives imported from "@/components/ui/*".
+
+Setup
+Prerequisites
+
+Node.js with a React toolchain (Vite/CRA).
+
+Supabase project with:
+
+Auth enabled.
+
+Storage bucket named receipts.
+
+Table user_profiles with id (UUID, references auth.users), name, experience_level.
+
+For Business OCR: local server exposing POST /api/ocr returning JSON with amount, description, date, category.
+
+Environment variables
+
+Configure Supabase credentials in lib/supabase so auth.getSession(), auth.signOut(), from('user_profiles'), and storage.from('receipts').upload() work.
+
+Configure an env variable for the OCR API URL; development default uses http://localhost:5000/api/ocr.
+
+Install and run
+
+Install dependencies with npm/pnpm/yarn and start the React app.
+
+Run the OCR server for the Business Upload tab.
+
+Sign in via Supabase Auth to access personalized dashboards and upload features.
+
+Usage notes
+Individual OCR: accepts PNG/JPG; preprocessing resizes to max width 1200 and applies contrast/brightness before recognition.
+
+Business OCR: accepts PNG/JPG/PDF; files are stored in Supabase then posted to the OCR API.
+
+Parsed fields: amount (negative for expenses), date, description, category via simple heuristics.
+
+Manual entry: amount and description are required; type inferred from amount sign.
+
+Data model expectations
+user_profiles: id, name, experience_level; looked up by session.user.id for greetings and terminology adjustments.
+
+Storage: receipts bucket with per-user paths {userId}/{filename} and business/{userId}/{filename}.
+
+Security and policies
+Enable RLS for Storage and tables; restrict paths and rows by auth.uid().
+
+Validate file types/sizes on client and server; provide clear error alerts.
+
+Roadmap
+Add confirmation UI for OCR suggestions before inserting transactions.
+
+Centralize OCR preprocessing/parsing utilities and add unit tests for regex/date parsing.
+
+Externalize OCR API URL/constants and add i18n for labels/messages.
+
+Implement report generation and team invitations with roles
